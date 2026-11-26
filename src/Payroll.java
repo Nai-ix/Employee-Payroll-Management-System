@@ -83,7 +83,7 @@ public class Payroll {
                             System.out.println("\nThank you for using the Payroll System");
                             running = false;    // Stops the main loop
                             exitChoice = false; // Stops this confirmation loop
-                        } else if (exitOption == 2) {
+                        } else {
                             exitChoice = false; // User said No, leave this loop and go back to the menu
                         }
                     }
