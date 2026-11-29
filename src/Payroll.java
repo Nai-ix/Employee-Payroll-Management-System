@@ -712,7 +712,7 @@ public class Payroll {
         boolean viewing = true; // Controls the submenu loop: when it becomes false, we go back to the Main Menu
 
         while (viewing) {
-            ConsoleUI.printPayrollHistoryMenu(); // Show the submenu
+            ConsoleUI.printRegisteredEmployeesMenu(); // Show the submenu
             int choice = readMenuChoice(); // Get a valid number from the user (same method the main menu uses)
 
             switch (choice) {
@@ -832,7 +832,7 @@ class ConsoleUI {
 
     // ===================== SETTINGS =====================
     private static final boolean USE_COLORS = true; // Set to false if your terminal shows strange characters (like [38;2;...) instead of colors
-    private static final int WIDTH = 164;            // Width of every printed panel, in characters
+    private static final int WIDTH = 140;            // Width of every printed panel, in characters
     private static final int LABEL_WIDTH = 16;      // Width of the label column in the information rows
     private static final String INDENT = "  ";      // Left margin of every panel
 
