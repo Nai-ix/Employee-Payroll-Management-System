@@ -23,7 +23,7 @@ public class Payroll {
     static String[] employeeNames = new String[MAX_EMPLOYEES];  // Employee names
     static double[] employeeRates = new double[MAX_EMPLOYEES];  // Hourly rates in PHP
     static int employeeCount = 0; // How many employees are registered so far (also the next free index in the arrays)
-
+    static int nextEmployeeId = 1; // The ID given to the next registered employee. It only goes up, so an ID is never reused
 
     // ===================== PAYROLL HISTORY (PARALLEL ARRAYLISTS) =====================
     // Same idea as the arrays above: index i in every list belongs to the SAME payroll record.
@@ -72,7 +72,7 @@ public class Payroll {
                     showPayrollHistory();  // Show all saved payroll records
                     break;
                 case 4:
-                    showRegisteredEmployees();  // Show the list of employees
+                    showRegisteredEmployeesMenu();  // Registered Employees submenu (view or remove employees)
                     break;
                 case 5:
                     // Exit selected: ask for confirmation first so the user doesn't quit by accident
@@ -172,13 +172,15 @@ public class Payroll {
         double hourlyRate = readHourlyRate(); // Get a valid hourly rate
 
         
-        int newId = employeeCount + 1; // IDs start at 1. First employee = 1, second = 2, and so on
+        // The ID comes from nextEmployeeId (not employeeCount), so an ID is never reused after an employee is removed
+        int newId = nextEmployeeId;
 
         // employeeCount is the next free slot in the arrays, so we save the new employee there
         employeeIds[employeeCount] = newId; 
         employeeNames[employeeCount] = name; 
         employeeRates[employeeCount] = hourlyRate; 
         employeeCount++; // Move to the next free slot (and count the new employee)
+        nextEmployeeId++; // The next employee will get the next ID
 
         System.out.println("Employee registered successfully! Employee ID: " + newId); 
     }
@@ -658,5 +660,123 @@ public class Payroll {
             System.out.printf("ID: %-4d Name: %-20s Hourly Rate: PHP %.2f%n",
                     employeeIds[i], employeeNames[i], employeeRates[i]);
         }
+    }
+
+        // ===================== REGISTERED EMPLOYEES MENU AND REMOVAL =====================
+
+    // Registered Employees submenu. It shows the submenu again and again until the user chooses
+    // "Return to Main Menu". When this method ends, the main loop in main() shows the Main Menu again.
+    static void showRegisteredEmployeesMenu() {
+        boolean viewing = true; // Controls the submenu loop: when it becomes false, we go back to the Main Menu
+
+        while (viewing) {
+            displayRegisteredEmployeesMenu(); // Show the submenu
+            int choice = readMenuChoice(); // Get a valid number from the user (same method the main menu uses)
+
+            switch (choice) {
+                case 1:
+                    showRegisteredEmployees();  // Show the list of employees
+                    break;
+                case 2:
+                    removeEmployee();  // Remove one employee
+                    break;
+                case 3:
+                    viewing = false;  // Stops the submenu loop, so we go back to the Main Menu
+                    break;
+                default:
+                    // default = runs when the choice is not 1, 2, or 3 (e.g. 0, 4, -1)
+                    System.out.println("\nInvalid Option. Please enter a number from 1 to 3.");
+                    break;
+            }
+        }
+    }
+
+    // Prints the Registered Employees submenu options
+    static void displayRegisteredEmployeesMenu() {
+        System.out.println("\n==================================================");
+        System.out.println("               REGISTERED EMPLOYEES");
+        System.out.println("==================================================");
+        System.out.println("Choose an option:");
+        System.out.println();
+        System.out.println("1. View Registered Employees");
+        System.out.println("2. Remove Employee");
+        System.out.println("3. Return to Main Menu");
+        System.out.println("==================================================");
+    }
+
+    // Removes one registered employee after the user confirms.
+    // Only the employee arrays are changed. The payroll history lists are NOT touched,
+    // so the employee's previous payroll records stay in Payroll History.
+    static void removeEmployee() {
+        System.out.println("\n--- Remove Employee ---");
+
+        // Nothing to remove if no employee is registered
+        if (employeeCount == 0) {
+            System.out.println("No employees registered yet. There is nothing to remove.");
+            return;
+        }
+
+        showRegisteredEmployees(); // Show the employees so the user can see which ID to pick
+
+        int targetId = readPositiveInt("Enter Employee ID to remove: "); // The ID of the employee to remove
+        int index = findEmployeeIndex(targetId); // Position of that employee in the arrays (-1 if not found)
+
+        // -1 means the ID doesn't exist, so we tell the user and stop
+        if (index == -1) {
+            System.out.println("No employee found with ID " + targetId + ".");
+            return;
+        }
+
+        // Show the employee's information so the user can check it before confirming
+        System.out.println("\nEmployee to remove:");
+        System.out.printf("ID: %-4d Name: %-20s Hourly Rate: PHP %.2f%n",
+                employeeIds[index], employeeNames[index], employeeRates[index]);
+
+        int confirmOption = readRemoveConfirmation(); // 1 = Yes, 2 = No
+
+        if (confirmOption == 1) {
+            String removedName = employeeNames[index]; // Save the name first, because the arrays are changed below
+            removeEmployeeAt(index);
+            System.out.println("\nEmployee " + removedName + " (ID: " + targetId + ") was removed successfully.");
+            System.out.println("Previous payroll records of this employee are still in Payroll History.");
+        } else {
+            System.out.println("\nRemoval cancelled. No employee was removed.");
+        }
+    }
+
+    // Asks the user to confirm the removal. Returns 1 if Yes, 2 if No.
+    // It keeps asking until the user types YES or NO (not case-sensitive).
+    static int readRemoveConfirmation() {
+        while (true) {
+            System.out.print("\nAre you sure you want to remove this employee? (YES/NO): ");
+            String input = sc.nextLine().trim(); // Read the answer and remove extra spaces
+
+            if (input.equalsIgnoreCase("YES")) {
+                return 1; // 1 means remove the employee
+            } else if (input.equalsIgnoreCase("NO")) {
+                return 2; // 2 means keep the employee
+            } else {
+                System.out.println("Invalid input. Please enter 'YES' or 'NO'.");
+            }
+        }
+    }
+
+    // Removes the employee at the given array index.
+    // Every employee after it is moved one slot to the left, in all 3 parallel arrays at the same time,
+    // so the same index still belongs to the same employee. Then the last used slot is cleared.
+    static void removeEmployeeAt(int index) {
+        // Move each employee after "index" one slot to the left (id, name, and rate together)
+        for (int i = index; i < employeeCount - 1; i++) {
+            employeeIds[i] = employeeIds[i + 1];
+            employeeNames[i] = employeeNames[i + 1];
+            employeeRates[i] = employeeRates[i + 1];
+        }
+
+        // The last used slot now holds a leftover copy, so we clear it (null / 0 = empty slot)
+        employeeIds[employeeCount - 1] = 0;
+        employeeNames[employeeCount - 1] = null;
+        employeeRates[employeeCount - 1] = 0;
+
+        employeeCount--; // One less registered employee. nextEmployeeId is NOT changed, so IDs are never reused.
     }
 }
