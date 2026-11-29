@@ -54,9 +54,10 @@ public class Payroll {
     public static void main(String[] args) {
 
         boolean running = true; // Controls the main loop: when it becomes false, the program ends
-        
+        ConsoleUI.printLogo(); // Show the system logo once, when the program starts
+
         while (running) {
-            displayMainMenu(); // Show the menu
+            ConsoleUI.printMainMenu(); // Show the menu
             int choice = readMenuChoice(); // Get a valid number from the user
 
             // switch = runs the code of the case that matches the user's choice
@@ -80,7 +81,7 @@ public class Payroll {
                     while (exitChoice) {
                         int exitOption = readExitChoice(); // 1 = Yes, 2 = No
                         if (exitOption == 1) {
-                            System.out.println("\nThank you for using the Payroll System");
+                            ConsoleUI.printGoodbye();
                             running = false;    // Stops the main loop
                             exitChoice = false; // Stops this confirmation loop
                         } else {
@@ -91,7 +92,7 @@ public class Payroll {
                     break;
                 default:
                     // default = runs when the choice doesn't match any case above (e.g. 0, 9, -1)
-                    System.out.println("\nInvalid Option. Please enter a number from 1 to 5."); 
+                    ConsoleUI.printError("Invalid Option. Please enter a number from 1 to 5.");
                     break;
             }
         }
@@ -118,7 +119,7 @@ public class Payroll {
     // (It only checks that the input is a number. Whether it's 1 to 5 is checked in the switch in main.)
     static int readMenuChoice() {
         while (true) {
-            System.out.print("Enter your choice: ");
+            ConsoleUI.printPrompt("Enter your choice: ");
             // nextLine() reads the whole line typed by the user.
             // trim() removes extra spaces at the start and end (so " 3 " becomes "3").
             String input = sc.nextLine().trim();
@@ -128,7 +129,7 @@ public class Payroll {
                 return Integer.parseInt(input); // Convert the text to an int. "3" becomes 3
             } catch (NumberFormatException e) { 
                 // NumberFormatException is thrown when the text can't be converted to a number (e.g. "abc", "2.5", "")
-                System.out.println("Please enter a valid number.");
+                ConsoleUI.printError("Please enter a valid number.");
             }
         }
     }
@@ -136,7 +137,7 @@ public class Payroll {
     // Asks the user to confirm exit. Returns 1 if Yes, 2 if No.
     static int readExitChoice() {
         while (true) {
-            System.out.print("Do you want to exit? (Yes/No): ");
+            ConsoleUI.printConfirmPrompt("Do you want to exit? (Yes/No): ");
             String input = sc.nextLine().trim(); // Read the answer and remove extra spaces
 
             // The catch below is just a safety net for unexpected errors
@@ -147,10 +148,10 @@ public class Payroll {
                 } else if (input.equalsIgnoreCase("NO")) {
                     return 2; // 2 means the user wants to stay
                 } else {
-                    System.out.println("Invalid input. Please enter 'YES' or 'NO'.");
+                    ConsoleUI.printError("Invalid input. Please enter 'YES' or 'NO'.");
                 }
             } catch (Exception e) { // Exception is the general type that catches any unexpected error
-                System.out.println("An error occurred. Please try again.");
+                ConsoleUI.printError("An error occurred. Please try again.");
             }
             
         }
@@ -160,7 +161,7 @@ public class Payroll {
 
     // Registers a new employee: asks for the name and hourly rate, then saves them in the arrays
     static void registerEmployee() {
-        System.out.println("\n--- Register Employee ---");
+        ConsoleUI.printSectionHeader("REGISTER EMPLOYEE");
 
         // Stop if the arrays are already full, because we can't store more than MAX_EMPLOYEES
         if (employeeCount >= MAX_EMPLOYEES) {
@@ -182,33 +183,33 @@ public class Payroll {
         employeeCount++; // Move to the next free slot (and count the new employee)
         nextEmployeeId++; // The next employee will get the next ID
 
-        System.out.println("Employee registered successfully! Employee ID: " + newId); 
+        ConsoleUI.printSuccess("Employee registered successfully! Employee ID: " + newId); 
     }
 
     
     // Asks for the employee's name until a valid and unique one is entered
     static String readEmployeeName() {
         while (true) {
-            System.out.print("Enter Employee Name: ");
+            ConsoleUI.printPrompt("Enter Employee Name: ");
             String name = sc.nextLine().trim(); // Read the name and remove extra spaces
 
             // Validation 1: the name must not be empty
             if (name.isEmpty()) {
-                System.out.println("Employee name cannot be empty. Please try again.");
+                ConsoleUI.printError("Employee name cannot be empty. Please try again.");
                 continue; // continue = skip the rest of this loop round and ask again from the top
             }
 
             // Validation 2: the name must have at least one letter (so "123" or "!!!" is rejected)
             // containsLetter returns false if no letter is found, and ! flips it to true so the error is shown
             if (!containsLetter(name)) { 
-                System.out.println("Employee name must contain at least one letter. Please try again.");
+                ConsoleUI.printError("Employee name must contain at least one letter. Please try again.");
                 continue;
             }
 
             // Validation 3: the name must not belong to an employee who is already registered
             // (not case-sensitive, and leading/trailing spaces are ignored)
             if (isDuplicateEmployeeName(name)) {
-                System.out.println("An employee named \"" + name + "\" is already registered. Please enter a different name.");
+                ConsoleUI.printError("An employee named \"" + name + "\" is already registered. Please enter a different name.");
                 continue;
             }
 
@@ -249,7 +250,7 @@ public class Payroll {
     // Asks for the hourly rate until a valid number greater than zero is entered
     static double readHourlyRate() {
         while (true) {
-            System.out.print("Enter Hourly Rate (PHP): ");
+            ConsoleUI.printPrompt("Enter Hourly Rate (PHP): ");
             String input = sc.nextLine().trim();
 
             try {
@@ -259,11 +260,11 @@ public class Payroll {
                 if (rate > 0) {
                     return rate; 
                 } else {
-                    System.out.println("Hourly rate must be greater than zero. Please try again.");
+                    ConsoleUI.printError("Hourly rate must be greater than zero. Please try again.");
                 }
             } catch (NumberFormatException e) {
                 // The input was not a valid number (e.g. "abc")
-                System.out.println("Please enter a valid number.");
+                ConsoleUI.printError("Please enter a valid number.");
             }
         }
     }
@@ -282,8 +283,8 @@ public class Payroll {
     // The menu is shown again after every invalid choice. Returns the chosen rate.
     static double selectHourlyRate() {
         while (true) {
-            displayHourlyRateMenu(); // Show the options (again, after an invalid choice)
-            System.out.print("Enter your choice: ");
+            ConsoleUI.printHourlyRateMenu(); // Show the options (again, after an invalid choice)
+            ConsoleUI.printPrompt("Enter your choice: ");
             String input = sc.nextLine().trim(); // Read the choice and remove extra spaces
 
             int choice;
@@ -291,7 +292,7 @@ public class Payroll {
                 choice = Integer.parseInt(input); // Convert the text to an int. "2" becomes 2
             } catch (NumberFormatException e) {
                 // The input was not a whole number (e.g. "abc", "2.5", "")
-                System.out.println("\nPlease enter a valid number.");
+                ConsoleUI.printError("Please enter a valid number.");
                 continue; // Go back to the top: show the menu again
             }
 
@@ -306,7 +307,7 @@ public class Payroll {
                     return readHourlyRate();  // Custom rate: uses the existing validation (must be a number above zero)
                 default:
                     // default = runs when the choice is not 1 to 4 (e.g. 0, 5, -1)
-                    System.out.println("\nInvalid Option. Please enter a number from 1 to 4.");
+                    ConsoleUI.printError("Invalid Option. Please enter a number from 1 to 4.");
                     break; // After the switch, the loop runs again and the menu is shown again
             }
         }
@@ -315,11 +316,11 @@ public class Payroll {
 
     // Computes the payroll of one employee and saves the result to the payroll history
     static void calculatePayroll() {
-        System.out.println("\n--- Calculate Payroll ---");
+        ConsoleUI.printSectionHeader("CALCULATE PAYROLL");
 
         // Can't compute payroll if there are no employees yet
         if (employeeCount == 0) {
-            System.out.println("No employees registered yet. Please register an employee first.");
+            ConsoleUI.printWarning("No employees registered yet. Please register an employee first.");
             return;
         }
 
@@ -330,7 +331,7 @@ public class Payroll {
 
         // -1 means the ID doesn't exist, so we tell the user and stop
         if (index == -1) { 
-            System.out.println("No employee found with ID " + targetId + ".");
+            ConsoleUI.printError("No employee found with ID " + targetId + ".");
             return;
         }
 
@@ -338,14 +339,13 @@ public class Payroll {
 
         // Prevent double payroll: one employee can only have one record per month
         if (isDuplicatePayroll(targetId, payrollMonth)) {
-            System.out.println("A payroll record for Employee ID " + targetId
-                    + " for " + payrollMonth + " already exists. Check Payroll History (option 3).");
+            ConsoleUI.printError("A payroll record for Employee ID " + targetId
+            + " for " + payrollMonth + " already exists. Check Payroll History (option 3).");
             return;
         }
 
         
-        System.out.println();
-        System.out.println("Enter your Hours Worked for " + employeeNames[index] + " (Employee ID: " + targetId + ") for " + payrollMonth + ":");
+        ConsoleUI.printInfo("Enter your Hours Worked for " + employeeNames[index] + " (Employee ID: " + targetId + ") for " + payrollMonth + ":");
         double regularHours = readNonNegativeAmount("Enter Total Regular Hours: ");
         double overtimeHours = readNonNegativeAmount("Enter Total Overtime Hours: ");
 
@@ -394,11 +394,11 @@ public class Payroll {
         histNetSalary.add(netSalary);
 
         // Show the payroll summary (payslip) of the record we just saved
-        printPayrollSummary(recordNumber, employeeIds[index], employeeNames[index], payrollMonth,
-                regularHours, overtimeHours,
-                basicPay, overtimePay, grossPay,
-                sss, philHealth, pagIbig, tax,
-                totalDeductions, netSalary);
+        ConsoleUI.printSuccess("Payroll calculated and saved as Record #" + recordNumber + ".");
+
+        ConsoleUI.printPayrollSummary(recordNumber, employeeIds[index], employeeNames[index], payrollMonth,
+            regularHours, overtimeHours, basicPay, overtimePay, grossPay, sss, philHealth, pagIbig, tax,
+            totalDeductions, netSalary);
     }
 
 
@@ -424,11 +424,11 @@ public class Payroll {
     // Asks for the payroll month (free text, only checks that it's not empty)
     static String readPayrollMonth() {
         while (true) {
-            System.out.print("Enter Payroll Month (e.g., September 2026): ");
+            ConsoleUI.printPrompt("Enter Payroll Month (e.g., September 2026): ");
             String month = sc.nextLine().trim();
 
             if (month.isEmpty()) {
-                System.out.println("Payroll month cannot be empty. Please try again.");
+                ConsoleUI.printError("Payroll month cannot be empty. Please try again.");
                 continue;
             }
 
@@ -460,7 +460,7 @@ public class Payroll {
     static double[] readDeductions(double grossPay) {
         while (true) {
             // String.format("%.2f", value) shows the number with 2 decimal places
-            System.out.println("\nEnter deduction amounts (Gross Pay: PHP "
+            ConsoleUI.printInfo("Enter deduction amounts (Gross Pay: PHP "
                     + String.format("%.2f", grossPay) + "):");
 
             double sss = readNonNegativeAmount("  SSS Deduction: ");
@@ -472,7 +472,7 @@ public class Payroll {
 
             // Deductions can't be more than what the employee earned
             if (total > grossPay) {
-                System.out.println("Total deductions (PHP " + String.format("%.2f", total)
+                ConsoleUI.printError("Total deductions (PHP " + String.format("%.2f", total)
                         + ") cannot exceed Gross Pay (PHP " + String.format("%.2f", grossPay)
                         + "). Please re-enter the deductions.");
                 continue; // Go back to the top and ask for all 4 deductions again
@@ -489,7 +489,7 @@ public class Payroll {
     // "prompt" is the message shown to the user, so this one method can be reused for many inputs.
     static double readNonNegativeAmount(String prompt) {
         while (true) {
-            System.out.print(prompt);
+            ConsoleUI.printPrompt(prompt);
             String input = sc.nextLine().trim();
 
             try {
@@ -499,10 +499,10 @@ public class Payroll {
                 if (value >= 0) {
                     return value;
                 } else {
-                    System.out.println("Value cannot be negative. Please try again.");
+                    ConsoleUI.printError("Value cannot be negative. Please try again.");
                 }
             } catch (NumberFormatException e) {
-                System.out.println("Please enter a valid number.");
+                ConsoleUI.printError("Please enter a valid number.");
             }
         }
     }
@@ -524,7 +524,7 @@ public class Payroll {
     // Asks for a whole number greater than zero (used for the Employee ID). Keeps asking until valid.
     static int readPositiveInt(String prompt) {
         while (true) {
-            System.out.print(prompt);
+            ConsoleUI.printPrompt(prompt);
             String input = sc.nextLine().trim();
 
             try {
@@ -532,10 +532,10 @@ public class Payroll {
                 if (value > 0) {
                     return value;
                 } else {
-                    System.out.println("Value must be greater than zero. Please try again.");
+                    ConsoleUI.printError("Value must be greater than zero. Please try again.");
                 }
             } catch (NumberFormatException e) {
-                System.out.println("Please enter a valid whole number.");
+                ConsoleUI.printError("Please enter a valid whole number.");
             }
         }
     }
@@ -579,7 +579,7 @@ public class Payroll {
         boolean viewing = true; // Controls the submenu loop: when it becomes false, we go back to the Main Menu
 
         while (viewing) {
-            displayPayrollHistoryMenu(); // Show the submenu
+            ConsoleUI.printPayrollHistoryMenu(); // Show the submenu
             int choice = readMenuChoice(); // Get a valid number from the user (same method the main menu uses)
 
             // The switch checks the range 1 to 3, just like the main menu does for 1 to 5
@@ -595,7 +595,7 @@ public class Payroll {
                     break;
                 default:
                     // default = runs when the choice is not 1, 2, or 3 (e.g. 0, 4, -1)
-                    System.out.println("\nInvalid Option. Please enter a number from 1 to 3.");
+                    ConsoleUI.printError("Invalid Option. Please enter a number from 1 to 3.");
                     break;
             }
         }
@@ -616,11 +616,11 @@ public class Payroll {
 
     // Shows every saved payroll record, then the total net pay of all records
     static void viewAllPayrollRecords() {
-        System.out.println("\n--- Payroll History ---");
+        ConsoleUI.printSectionHeader("PAYROLL HISTORY - ALL RECORDS");
 
         // No records yet, so there is nothing to show
         if (histRecordNumber.size() == 0) {
-            System.out.println("No payroll records yet.");
+            ConsoleUI.printInfo("No payroll records yet.");
             return;
         }
 
@@ -635,7 +635,7 @@ public class Payroll {
             }
 
             // get(i) takes the value at position i from each list, so together they form one full record
-            printPayrollSummary(
+            ConsoleUI.printPayrollSummary(
                     histRecordNumber.get(i), histEmployeeId.get(i), histEmployeeName.get(i), histPayrollMonth.get(i),
                     histRegularHours.get(i), histOvertimeHours.get(i),
                     histBasicPay.get(i), histOvertimePay.get(i), histGrossPay.get(i),
@@ -646,19 +646,17 @@ public class Payroll {
             totalNetPayDisbursed += histNetSalary.get(i); // Add this record's net salary to the total
         }
 
-        System.out.println("\n==================================================");
-        System.out.printf("TOTAL NET PAY DISBURSED (ALL RECORDS): PHP %.2f%n", totalNetPayDisbursed);
-        System.out.println("==================================================");
+        ConsoleUI.printTotalNetPay(totalNetPayDisbursed);
     }
 
     // Asks for an Employee ID and shows ALL payroll records saved for that ID (every month).
     // It searches the payroll history lists, not the employee arrays, so old records are included.
     static void searchEmployeeRecords() {
-        System.out.println("\n--- Search Employee Records ---");
+        ConsoleUI.printSectionHeader("SEARCH EMPLOYEE RECORDS");
 
         // No payroll records at all, so there is nothing to search (no need to ask for an ID)
         if (histRecordNumber.size() == 0) {
-            System.out.println("No payroll records yet.");
+            ConsoleUI.printInfo("No payroll records yet.");
             return;
         }
 
@@ -670,7 +668,7 @@ public class Payroll {
 
             // histEmployeeId.get(i) is an Integer, but comparing it with an int (targetId) compares the values
             if (histEmployeeId.get(i) == targetId) {
-                printPayrollSummary(
+                ConsoleUI.printPayrollSummary(
                         histRecordNumber.get(i), histEmployeeId.get(i), histEmployeeName.get(i), histPayrollMonth.get(i),
                         histRegularHours.get(i), histOvertimeHours.get(i),
                         histBasicPay.get(i), histOvertimePay.get(i), histGrossPay.get(i),
@@ -683,26 +681,27 @@ public class Payroll {
 
         // No record had this Employee ID
         if (matchCount == 0) {
-            System.out.println("\nNo payroll records found for Employee ID " + targetId + ".");
+            ConsoleUI.printInfo("No payroll records found for Employee ID " + targetId + ".");
         }
     }
     
     // Shows the list of registered employees (ID, name, hourly rate)
     static void showRegisteredEmployees() {
-        System.out.println("\n--- Registered Employees ---");
+        ConsoleUI.printSectionHeader("REGISTERED EMPLOYEES");
 
         if (employeeCount == 0) {
-            System.out.println("No employees registered yet.");
+            ConsoleUI.printInfo("No employees registered yet.");
             return;
         }
 
+        ConsoleUI.printEmployeeTableHeader();
+
         // Only loop up to employeeCount (the filled part of the arrays)
-        // Formatting guide: %-4d = whole number, left-aligned in 4 spaces
-        //                   %-20s = text, left-aligned in 20 spaces (so columns line up)
         for (int i = 0; i < employeeCount; i++) {
-            System.out.printf("ID: %-4d Name: %-20s Hourly Rate: PHP %.2f%n",
-                    employeeIds[i], employeeNames[i], employeeRates[i]);
+            ConsoleUI.printEmployeeRow(employeeIds[i], employeeNames[i], employeeRates[i]);
         }
+
+        ConsoleUI.printEmployeeTableFooter(employeeCount);
     }
 
         // ===================== REGISTERED EMPLOYEES MENU AND REMOVAL =====================
@@ -713,7 +712,7 @@ public class Payroll {
         boolean viewing = true; // Controls the submenu loop: when it becomes false, we go back to the Main Menu
 
         while (viewing) {
-            displayRegisteredEmployeesMenu(); // Show the submenu
+            ConsoleUI.printPayrollHistoryMenu(); // Show the submenu
             int choice = readMenuChoice(); // Get a valid number from the user (same method the main menu uses)
 
             switch (choice) {
@@ -728,7 +727,7 @@ public class Payroll {
                     break;
                 default:
                     // default = runs when the choice is not 1, 2, or 3 (e.g. 0, 4, -1)
-                    System.out.println("\nInvalid Option. Please enter a number from 1 to 3.");
+                    ConsoleUI.printError("Invalid Option. Please enter a number from 1 to 3.");
                     break;
             }
         }
@@ -751,11 +750,11 @@ public class Payroll {
     // Only the employee arrays are changed. The payroll history lists are NOT touched,
     // so the employee's previous payroll records stay in Payroll History.
     static void removeEmployee() {
-        System.out.println("\n--- Remove Employee ---");
+        ConsoleUI.printSectionHeader("REMOVE EMPLOYEE");
 
         // Nothing to remove if no employee is registered
         if (employeeCount == 0) {
-            System.out.println("No employees registered yet. There is nothing to remove.");
+            ConsoleUI.printWarning("No employees registered yet. There is nothing to remove.");
             return;
         }
 
@@ -766,24 +765,22 @@ public class Payroll {
 
         // -1 means the ID doesn't exist, so we tell the user and stop
         if (index == -1) {
-            System.out.println("No employee found with ID " + targetId + ".");
+            ConsoleUI.printError("No employee found with ID " + targetId + ".");
             return;
         }
 
         // Show the employee's information so the user can check it before confirming
-        System.out.println("\nEmployee to remove:");
-        System.out.printf("ID: %-4d Name: %-20s Hourly Rate: PHP %.2f%n",
-                employeeIds[index], employeeNames[index], employeeRates[index]);
+        ConsoleUI.printEmployeeDetails("EMPLOYEE TO REMOVE", employeeIds[index], employeeNames[index], employeeRates[index]);
 
         int confirmOption = readRemoveConfirmation(); // 1 = Yes, 2 = No
 
         if (confirmOption == 1) {
             String removedName = employeeNames[index]; // Save the name first, because the arrays are changed below
             removeEmployeeAt(index);
-            System.out.println("\nEmployee " + removedName + " (ID: " + targetId + ") was removed successfully.");
-            System.out.println("Previous payroll records of this employee are still in Payroll History.");
+            ConsoleUI.printSuccess("Employee " + removedName + " (ID: " + targetId + ") was removed successfully.");
+            ConsoleUI.printInfo("Previous payroll records of this employee are still in Payroll History.");
         } else {
-            System.out.println("\nRemoval cancelled. No employee was removed.");
+            ConsoleUI.printInfo("Removal cancelled. No employee was removed.");
         }
     }
 
@@ -791,7 +788,7 @@ public class Payroll {
     // It keeps asking until the user types YES or NO (not case-sensitive).
     static int readRemoveConfirmation() {
         while (true) {
-            System.out.print("\nAre you sure you want to remove this employee? (YES/NO): ");
+            ConsoleUI.printConfirmPrompt("Are you sure you want to remove this employee? (YES/NO): ");
             String input = sc.nextLine().trim(); // Read the answer and remove extra spaces
 
             if (input.equalsIgnoreCase("YES")) {
@@ -799,7 +796,7 @@ public class Payroll {
             } else if (input.equalsIgnoreCase("NO")) {
                 return 2; // 2 means keep the employee
             } else {
-                System.out.println("Invalid input. Please enter 'YES' or 'NO'.");
+                ConsoleUI.printError("Invalid input. Please enter 'YES' or 'NO'.");
             }
         }
     }
@@ -821,5 +818,361 @@ public class Payroll {
         employeeRates[employeeCount - 1] = 0;
 
         employeeCount--; // One less registered employee. nextEmployeeId is NOT changed, so IDs are never reused.
+    }
+}
+
+// =====================================================================================
+// ConsoleUI: presentation only (colors, borders, menus, messages, tables, payslip layout).
+// It never reads input and never touches Payroll's arrays, lists, or Scanner.
+// Payroll passes the values to show through method parameters.
+// Every colored text is printed together with its own background, so it is readable
+// in both dark and light terminal themes.
+// =====================================================================================
+class ConsoleUI {
+
+    // ===================== SETTINGS =====================
+    private static final boolean USE_COLORS = true; // Set to false if your terminal shows strange characters (like [38;2;...) instead of colors
+    private static final int WIDTH = 164;            // Width of every printed panel, in characters
+    private static final int LABEL_WIDTH = 16;      // Width of the label column in the information rows
+    private static final String INDENT = "  ";      // Left margin of every panel
+
+    // ===================== COLOR PALETTE (ANSI RGB) =====================
+    // ESC[48;2;R;G;Bm = background color, ESC[38;2;R;G;Bm = text color, ESC[0m = reset everything
+    private static final String RESET = USE_COLORS ? "\u001B[0m" : "";
+    private static final String BOLD  = USE_COLORS ? "\u001B[1m" : "";
+
+    private static final String NAVY_BG  = bg(30, 58, 95);     // Primary - Navy Blue     #1E3A5F
+    private static final String STEEL_BG = bg(65, 106, 138);   // Secondary - Steel Blue  #416A8A
+    private static final String GOLD_BG  = bg(214, 168, 75);   // Accent - Muted Gold     #D6A84B
+    private static final String SOFT_BG  = bg(241, 244, 248);  // Background - Soft Gray  #F1F4F8
+    private static final String WHITE_BG = bg(255, 255, 255);  // Surface - White         #FFFFFF
+    private static final String GREEN_BG = bg(33, 122, 75);    // Success - Green         #217A4B
+    private static final String RED_BG   = bg(180, 35, 24);    // Error - Red             #B42318
+    private static final String AMBER_BG = bg(138, 90, 0);     // Warning - Dark Amber    #8A5A00
+    private static final String BLUE_BG  = bg(36, 91, 154);    // Information - Blue      #245B9A
+
+    private static final String NAVY_FG  = fg(30, 58, 95);     // Used on Soft Gray (menu numbers)
+    private static final String GOLD_FG  = fg(214, 168, 75);   // Used ONLY on Navy
+    private static final String WHITE_FG = fg(255, 255, 255);
+    private static final String SLATE_FG = fg(23, 43, 58);     // Text - Dark Slate      #172B3A
+
+    // ===================== STYLES (text color + background together) =====================
+    private static final String HEADER_STYLE    = NAVY_BG + WHITE_FG + BOLD;   // Main application header
+    private static final String SECTION_STYLE   = STEEL_BG + WHITE_FG + BOLD;  // Section headings, table header, closing bars
+    private static final String PANEL_WHITE     = WHITE_BG + SLATE_FG;         // Information panels
+    private static final String PANEL_GRAY      = SOFT_BG + SLATE_FG;          // Printed background sections
+    private static final String HIGHLIGHT_STYLE = GOLD_BG + SLATE_FG + BOLD;   // GROSS PAY, TOTAL DEDUCTIONS
+    private static final String TOTAL_STYLE     = NAVY_BG + GOLD_FG + BOLD;    // NET SALARY and grand totals
+
+    // ASCII logo: the word PAYROLL, one letter per piece. Backslashes are doubled because Java needs "\\" for one "\".
+    private static final String[] LOGO = {
+        " ____  " + "    _    " + "__   __" + " ____  " + "  ___  " + " _     " + " _     ",
+        "|  _ \\ " + "   / \\   " + "\\ \\ / /" + "|  _ \\ " + " / _ \\ " + "| |    " + "| |    ",
+        "| |_) |" + "  / _ \\  " + " \\ V / " + "| |_) |" + "| | | |" + "| |    " + "| |    ",
+        "|  __/ " + " / ___ \\ " + "  | |  " + "|  _ < " + "| |_| |" + "| |___ " + "| |___ ",
+        "|_|    " + "/_/   \\_\\" + "  |_|  " + "|_| \\_\\" + " \\___/ " + "|_____|" + "|_____|"
+    };
+
+    private static int tableRow = 0; // Counts printed table rows, so the rows can alternate between white and gray
+
+    // ===================== MENUS =====================
+
+    // Logo and title, shown once when the program starts
+    static void printLogo() {
+        System.out.println();
+        bar(NAVY_BG);
+        for (int i = 0; i < LOGO.length; i++) {
+            rowCentered(TOTAL_STYLE, LOGO[i]);
+        }
+        bar(NAVY_BG);
+        rowCentered(HEADER_STYLE, "EMPLOYEE PAYROLL MANAGEMENT SYSTEM");
+        bar(NAVY_BG);
+        bar(GOLD_BG);
+    }
+
+    static void printMainMenu() {
+        String[] options = { "Register Employee", "Calculate Payroll", "Payroll History", "Registered Employees", "Exit" };
+        printMenu("EMPLOYEE PAYROLL MANAGEMENT SYSTEM", HEADER_STYLE, "Choose an option:", options);
+    }
+
+    static void printPayrollHistoryMenu() {
+        String[] options = { "View All Payroll Records", "Search Employee Records", "Return to Main Menu" };
+        printMenu("PAYROLL HISTORY", SECTION_STYLE, "Choose an option:", options);
+    }
+
+    static void printRegisteredEmployeesMenu() {
+        String[] options = { "View Registered Employees", "Remove Employee", "Return to Main Menu" };
+        printMenu("REGISTERED EMPLOYEES", SECTION_STYLE, "Choose an option:", options);
+    }
+
+    static void printHourlyRateMenu() {
+        String[] options = { "PHP 60.00 per hour", "PHP 80.00 per hour", "PHP 100.00 per hour", "Enter Custom Hourly Rate" };
+        printMenu("HOURLY RATE SELECTION", SECTION_STYLE, "Choose Hourly Rate:", options);
+    }
+
+    // Goodbye message shown when the user confirms exit
+    static void printGoodbye() {
+        System.out.println();
+        rowCentered(HEADER_STYLE, "Thank you for using the Payroll System");
+        bar(GOLD_BG);
+        System.out.println();
+    }
+
+    // ===================== HEADINGS, MESSAGES, AND PROMPTS =====================
+
+    // Heading of a screen, with a small gold accent on the left
+    static void printSectionHeader(String title) {
+        System.out.println();
+        System.out.println(INDENT + GOLD_BG + "  " + SECTION_STYLE + " " + fit(title, WIDTH - 4) + " " + RESET);
+    }
+
+    static void printSuccess(String text) {
+        printMessage("✓ SUCCESS", GREEN_BG, text);
+    }
+
+    static void printError(String text) {
+        printMessage("✗ ERROR", RED_BG, text);
+    }
+
+    static void printWarning(String text) {
+        printMessage("⚠ WARNING", AMBER_BG, text);
+    }
+
+    static void printInfo(String text) {
+        printMessage("ℹ INFO", BLUE_BG, text);
+    }
+
+    // Input prompt (no new line, so the user types right after it). Colors are reset before the user types.
+    static void printPrompt(String text) {
+        System.out.print(INDENT + NAVY_BG + GOLD_FG + BOLD + " > " + RESET
+                + PANEL_GRAY + " " + text.trim() + " " + RESET + " ");
+    }
+
+    // Confirmation prompt (amber), used for YES/NO questions
+    static void printConfirmPrompt(String text) {
+        System.out.println();
+        System.out.print(INDENT + AMBER_BG + WHITE_FG + BOLD + " [CONFIRM] " + RESET
+                + PANEL_GRAY + " " + text.trim() + " " + RESET + " ");
+    }
+
+    // ===================== EMPLOYEE DISPLAYS =====================
+
+    // Table header. Call printEmployeeRow() for each employee, then printEmployeeTableFooter().
+    static void printEmployeeTableHeader() {
+        tableRow = 0;
+        System.out.println();
+        row(SECTION_STYLE, tableLine("ID", "EMPLOYEE NAME", "HOURLY RATE"));
+    }
+
+    // One employee row. Long names are cut with "..." so the columns stay aligned.
+    static void printEmployeeRow(int id, String name, double hourlyRate) {
+        String style = (tableRow % 2 == 0) ? PANEL_WHITE : PANEL_GRAY;
+        row(style, tableLine(String.valueOf(id), name, amount(hourlyRate)));
+        tableRow++;
+    }
+
+    static void printEmployeeTableFooter(int count) {
+        closeBar("Total registered employees: " + count);
+    }
+
+    // Full details of one employee (the full name is wrapped, not cut)
+    static void printEmployeeDetails(String title, int id, String name, double hourlyRate) {
+        printSectionHeader(title);
+        rowText(PANEL_WHITE, "Employee ID", String.valueOf(id));
+        rowText(PANEL_WHITE, "Employee Name", name);
+        rowText(PANEL_WHITE, "Hourly Rate", amount(hourlyRate));
+        closeBar("");
+    }
+
+    // ===================== PAYROLL DISPLAYS =====================
+
+    // Prints one payroll record (payslip) in five sections
+    static void printPayrollSummary(int recordNumber, int employeeId, String employeeName, String payrollMonth,
+                                    double regularHours, double overtimeHours,
+                                    double basicPay, double overtimePay, double grossPay,
+                                    double sss, double philHealth, double pagIbig, double tax,
+                                    double totalDeductions, double netSalary) {
+        System.out.println();
+        rowCentered(HEADER_STYLE, "PAYROLL SUMMARY - RECORD #" + recordNumber);
+        bar(GOLD_BG);
+
+        row(SECTION_STYLE, "1. EMPLOYEE INFORMATION");
+        rowText(PANEL_WHITE, "Employee ID", String.valueOf(employeeId));
+        rowText(PANEL_WHITE, "Employee Name", employeeName);
+        rowText(PANEL_WHITE, "Payroll Month", payrollMonth);
+
+        row(SECTION_STYLE, "2. WORKING HOURS");
+        rowPair(PANEL_GRAY, "Regular Hours", hours(regularHours));
+        rowPair(PANEL_GRAY, "Overtime Hours", hours(overtimeHours));
+
+        row(SECTION_STYLE, "3. EARNINGS");
+        rowPair(PANEL_WHITE, "Basic Pay", amount(basicPay));
+        rowPair(PANEL_WHITE, "Overtime Pay", amount(overtimePay));
+        rowPair(HIGHLIGHT_STYLE, "GROSS PAY", amount(grossPay));
+
+        row(SECTION_STYLE, "4. DEDUCTIONS");
+        rowPair(PANEL_GRAY, "SSS Deduction", amount(sss));
+        rowPair(PANEL_GRAY, "PhilHealth Deduction", amount(philHealth));
+        rowPair(PANEL_GRAY, "Pag-IBIG Deduction", amount(pagIbig));
+        rowPair(PANEL_GRAY, "Withholding Tax", amount(tax));
+        rowPair(HIGHLIGHT_STYLE, "TOTAL DEDUCTIONS", amount(totalDeductions));
+
+        row(SECTION_STYLE, "5. NET SALARY");
+        rowPair(TOTAL_STYLE, "NET SALARY", amount(netSalary));
+        closeBar("");
+    }
+
+    // Total net pay of all records (shown at the end of "View All Payroll Records")
+    static void printTotalNetPay(double total) {
+        System.out.println();
+        bar(GOLD_BG);
+        rowPair(TOTAL_STYLE, "TOTAL NET PAY DISBURSED (ALL RECORDS)", amount(total));
+        bar(GOLD_BG);
+    }
+
+    // ===================== PRIVATE LAYOUT HELPERS =====================
+
+    // Menu: header, gold bar, the options, and a closing bar
+    private static void printMenu(String title, String headerStyle, String subtitle, String[] options) {
+        System.out.println();
+        rowCentered(headerStyle, title);
+        bar(GOLD_BG);
+        row(PANEL_GRAY, subtitle);
+        row(PANEL_GRAY, "");
+        for (int i = 0; i < options.length; i++) {
+            menuRow(i + 1, options[i]);
+        }
+        row(PANEL_GRAY, "");
+        closeBar("");
+    }
+
+    // One menu option: bold navy number, then the text
+    private static void menuRow(int number, String text) {
+        String num = number + ".";
+        System.out.println(INDENT + PANEL_GRAY + "  " + NAVY_FG + BOLD + num + RESET
+                + PANEL_GRAY + " " + fit(text, WIDTH - 3 - num.length()) + RESET);
+    }
+
+    // Badge ([SUCCESS], [ERROR], ...) followed by the message. Long messages are wrapped.
+    private static void printMessage(String label, String badgeBg, String text) {
+        ArrayList<String> lines = wrap(text, WIDTH - 13);
+        System.out.println();
+        for (int i = 0; i < lines.size(); i++) {
+            String badge;
+            if (i == 0) {
+                badge = badgeBg + WHITE_FG + BOLD + " " + fit(label, 9) + " " + RESET;
+            } else {
+                badge = PANEL_GRAY + spaces(11) + RESET; // Continuation lines: empty space under the badge
+            }
+            System.out.println(INDENT + badge + PANEL_GRAY + " " + fit(lines.get(i), WIDTH - 13) + " " + RESET);
+        }
+    }
+
+    // Full-width row. The style covers only these WIDTH characters and is reset before the new line.
+    private static void row(String style, String text) {
+        System.out.println(INDENT + style + " " + pad(text, WIDTH - 2) + " " + RESET);
+    }
+
+    private static void rowCentered(String style, String text) {
+        int space = WIDTH - 2 - text.length();
+        int left = Math.max(0, space / 2);
+        int right = Math.max(0, space - left);
+        System.out.println(INDENT + style + " " + spaces(left) + text + spaces(right) + " " + RESET);
+    }
+
+    // Label on the left, value aligned to the right edge. The value is never cut.
+    private static void rowPair(String style, String label, String value) {
+        int labelWidth = Math.max(4, WIDTH - 3 - value.length());
+        System.out.println(INDENT + style + " " + fit(label, labelWidth) + " " + value + " " + RESET);
+    }
+
+    // Label column + value column. A long value continues on the next rows (nothing is cut).
+    private static void rowText(String style, String label, String value) {
+        int valueWidth = WIDTH - 2 - LABEL_WIDTH;
+        ArrayList<String> lines = wrap(value, valueWidth);
+        for (int i = 0; i < lines.size(); i++) {
+            String shownLabel = (i == 0) ? label : "";
+            System.out.println(INDENT + style + " " + fit(shownLabel, LABEL_WIDTH) + pad(lines.get(i), valueWidth) + " " + RESET);
+        }
+    }
+
+    // Solid colored bar (used as borders and accents)
+    private static void bar(String style) {
+        System.out.println(INDENT + style + spaces(WIDTH) + RESET);
+    }
+
+    // Steel blue closing bar, with optional text
+    private static void closeBar(String text) {
+        System.out.println(INDENT + SECTION_STYLE + " " + pad(text, WIDTH - 2) + " " + RESET);
+    }
+
+    // Employee table line: ID (6) + Name (30) + Rate (22, right aligned) = WIDTH - 2 characters
+    private static String tableLine(String id, String name, String rate) {
+        return fit(id, 6) + fit(name, 30) + spaces(22 - rate.length()) + rate;
+    }
+
+    // ---------- text helpers ----------
+
+    private static String amount(double value) {
+        return "PHP " + String.format("%.2f", value);
+    }
+
+    private static String hours(double value) {
+        return String.format("%.2f", value);
+    }
+
+    private static String spaces(int count) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            sb.append(' ');
+        }
+        return sb.toString();
+    }
+
+    // Adds spaces at the end until the text is "width" characters long (never cuts)
+    private static String pad(String text, int width) {
+        return text + spaces(width - text.length());
+    }
+
+    // Cuts a long text and ends it with "..."
+    private static String cut(String text, int max) {
+        if (text.length() <= max) {
+            return text;
+        }
+        if (max <= 3) {
+            return text.substring(0, max);
+        }
+        return text.substring(0, max - 3) + "...";
+    }
+
+    // Cut if too long, pad if too short: always exactly "width" characters
+    private static String fit(String text, int width) {
+        return pad(cut(text, width), width);
+    }
+
+    // Splits a text into lines of at most "width" characters, breaking at spaces when possible
+    private static ArrayList<String> wrap(String text, int width) {
+        ArrayList<String> lines = new ArrayList<String>();
+        String rest = text.trim();
+        while (rest.length() > width) {
+            int cutAt = rest.lastIndexOf(' ', width); // Last space at or before the limit
+            if (cutAt <= 0) {
+                cutAt = width; // No space found: break inside the word
+            }
+            lines.add(rest.substring(0, cutAt));
+            rest = rest.substring(cutAt).trim();
+        }
+        lines.add(rest); // The last (or only) line
+        return lines;
+    }
+
+    // ---------- color helpers ----------
+
+    private static String bg(int r, int g, int b) {
+        return USE_COLORS ? "\u001B[48;2;" + r + ";" + g + ";" + b + "m" : "";
+    }
+
+    private static String fg(int r, int g, int b) {
+        return USE_COLORS ? "\u001B[38;2;" + r + ";" + g + ";" + b + "m" : "";
     }
 }
