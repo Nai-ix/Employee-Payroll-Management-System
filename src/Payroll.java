@@ -169,7 +169,7 @@ public class Payroll {
         }
 
         String name = readEmployeeName(); // Get a valid name
-        double hourlyRate = readHourlyRate(); // Get a valid hourly rate
+        double hourlyRate = selectHourlyRate(); // Let the user choose a preset rate or enter a custom one
 
         
         // The ID comes from nextEmployeeId (not employeeCount), so an ID is never reused after an employee is removed
@@ -268,6 +268,49 @@ public class Payroll {
         }
     }
 
+    // Prints the hourly rate options
+    static void displayHourlyRateMenu() {
+        System.out.println("\nChoose Hourly Rate:");
+        System.out.println();
+        System.out.println("1. PHP 60.00 per hour");
+        System.out.println("2. PHP 80.00 per hour");
+        System.out.println("3. PHP 100.00 per hour");
+        System.out.println("4. Enter Custom Hourly Rate");
+    }
+
+    // Lets the user choose the hourly rate: one of 3 preset rates, or a custom rate.
+    // The menu is shown again after every invalid choice. Returns the chosen rate.
+    static double selectHourlyRate() {
+        while (true) {
+            displayHourlyRateMenu(); // Show the options (again, after an invalid choice)
+            System.out.print("Enter your choice: ");
+            String input = sc.nextLine().trim(); // Read the choice and remove extra spaces
+
+            int choice;
+            try {
+                choice = Integer.parseInt(input); // Convert the text to an int. "2" becomes 2
+            } catch (NumberFormatException e) {
+                // The input was not a whole number (e.g. "abc", "2.5", "")
+                System.out.println("\nPlease enter a valid number.");
+                continue; // Go back to the top: show the menu again
+            }
+
+            switch (choice) {
+                case 1:
+                    return 60.00;   // Preset rate 1
+                case 2:
+                    return 80.00;   // Preset rate 2
+                case 3:
+                    return 100.00;  // Preset rate 3
+                case 4:
+                    return readHourlyRate();  // Custom rate: uses the existing validation (must be a number above zero)
+                default:
+                    // default = runs when the choice is not 1 to 4 (e.g. 0, 5, -1)
+                    System.out.println("\nInvalid Option. Please enter a number from 1 to 4.");
+                    break; // After the switch, the loop runs again and the menu is shown again
+            }
+        }
+    }
     // ===================== CALCULATE PAYROLL =====================
 
     // Computes the payroll of one employee and saves the result to the payroll history
