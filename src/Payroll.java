@@ -184,7 +184,7 @@ public class Payroll {
     }
 
     
-    // Asks for the employee's name until a valid one is entered
+    // Asks for the employee's name until a valid and unique one is entered
     static String readEmployeeName() {
         while (true) {
             System.out.print("Enter Employee Name: ");
@@ -203,10 +203,32 @@ public class Payroll {
                 continue;
             }
 
-            return name; // Valid name: exit the method and send the name back to registerEmployee()
+            // Validation 3: the name must not belong to an employee who is already registered
+            // (not case-sensitive, and leading/trailing spaces are ignored)
+            if (isDuplicateEmployeeName(name)) {
+                System.out.println("An employee named \"" + name + "\" is already registered. Please enter a different name.");
+                continue;
+            }
+
+            return name; // Valid and unique name: exit the method and send the name back to registerEmployee()
         }
     }
 
+    // Checks if an employee with the same name is already registered.
+    // Returns true if the name already exists (duplicate), false if it is unique.
+    // The comparison ignores uppercase/lowercase and extra spaces at the start and end.
+    static boolean isDuplicateEmployeeName(String name) {
+        String newName = name.trim(); // Remove extra spaces at the start and end of the new name
+
+        // Only check up to employeeCount because the rest of the array is still empty (null)
+        for (int i = 0; i < employeeCount; i++) {
+            // equalsIgnoreCase compares text without caring about uppercase/lowercase
+            if (employeeNames[i].trim().equalsIgnoreCase(newName)) {
+                return true; // Found a match, so this name is a duplicate
+            }
+        }
+        return false; // No match found, so the name is unique
+    }
     
     // Checks if a text has at least one letter. Returns true if it has, false if it doesn't.
     // It checks the text one character at a time, from the first to the last.
