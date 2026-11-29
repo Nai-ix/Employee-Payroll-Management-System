@@ -528,71 +528,117 @@ public class Payroll {
 
     
     
-        // Shows every saved payroll record, then the total net pay of all records.
-    // After that, it asks the user if they want to go back to the Main Menu.
-    // YES = leave this method (the main loop then shows the Main Menu again).
-    // NO = show the payroll history again and ask again.
+        // Payroll History submenu. It shows the submenu again and again until the user chooses
+    // "Return to Main Menu". When this method ends, the main loop in main() shows the Main Menu again.
     static void showPayrollHistory() {
-        boolean viewing = true; // Controls the loop: when it becomes false, we go back to the Main Menu
+        boolean viewing = true; // Controls the submenu loop: when it becomes false, we go back to the Main Menu
 
         while (viewing) {
-            System.out.println("\n--- Payroll History ---");
+            displayPayrollHistoryMenu(); // Show the submenu
+            int choice = readMenuChoice(); // Get a valid number from the user (same method the main menu uses)
 
-            // No records yet, so there is nothing to list (the question below is still asked)
-            if (histRecordNumber.size() == 0) {
-                System.out.println("No payroll records yet.");
-            } else {
-                double totalNetPayDisbursed = 0; // Running total of all net salaries
-
-                // Go through every record using its index i
-                for (int i = 0; i < histRecordNumber.size(); i++) {
-
-                    // Safety check: skip a record if its net salary is missing (null)
-                    if (histNetSalary.get(i) == null) {
-                        continue; // Skip this record and move to the next one
-                    }
-
-                    // get(i) takes the value at position i from each list, so together they form one full record
-                    printPayrollSummary(
-                            histRecordNumber.get(i), histEmployeeId.get(i), histEmployeeName.get(i), histPayrollMonth.get(i),
-                            histRegularHours.get(i), histOvertimeHours.get(i),
-                            histBasicPay.get(i), histOvertimePay.get(i), histGrossPay.get(i),
-                            histSss.get(i), histPhilHealth.get(i), histPagIbig.get(i), histTax.get(i),
-                            histTotalDeductions.get(i), histNetSalary.get(i)
-                    );
-
-                    totalNetPayDisbursed += histNetSalary.get(i); // Add this record's net salary to the total
-                }
-
-                System.out.println("\n==================================================");
-                System.out.printf("TOTAL NET PAY DISBURSED (ALL RECORDS): PHP %.2f%n", totalNetPayDisbursed);
-                System.out.println("==================================================");
+            // The switch checks the range 1 to 3, just like the main menu does for 1 to 5
+            switch (choice) {
+                case 1:
+                    viewAllPayrollRecords();  // Show every saved payroll record
+                    break;
+                case 2:
+                    searchEmployeeRecords();  // Show the records of one employee
+                    break;
+                case 3:
+                    viewing = false;  // Stops the submenu loop, so we go back to the Main Menu
+                    break;
+                default:
+                    // default = runs when the choice is not 1, 2, or 3 (e.g. 0, 4, -1)
+                    System.out.println("\nInvalid Option. Please enter a number from 1 to 3.");
+                    break;
             }
-
-            // Ask if the user wants to go back to the Main Menu (1 = Yes, 2 = No)
-            int backOption = readBackToMenuChoice();
-            if (backOption == 1) {
-                viewing = false; // Yes: stop the loop, the method ends, and the main loop shows the menu
-            }
-            // No: viewing stays true, so the loop runs again and the history is shown again
         }
     }
 
-        // Asks the user if they want to go back to the Main Menu. Returns 1 if Yes, 2 if No.
-    // It keeps asking until the user types YES or NO (not case-sensitive).
-    static int readBackToMenuChoice() {
-        while (true) {
-            System.out.print("\nDo you want to go back to the Main Menu? (YES/NO): ");
-            String input = sc.nextLine().trim(); // Read the answer and remove extra spaces
+    // Prints the Payroll History submenu options
+    static void displayPayrollHistoryMenu() {
+        System.out.println("\n==================================================");
+        System.out.println("                 PAYROLL HISTORY");
+        System.out.println("==================================================");
+        System.out.println("Choose an option:");
+        System.out.println();
+        System.out.println("1. View All Payroll Records");
+        System.out.println("2. Search Employee Records");
+        System.out.println("3. Return to Main Menu");
+        System.out.println("==================================================");
+    }
 
-            // equalsIgnoreCase compares text without caring about uppercase/lowercase ("yes", "YES", "Yes" all work)
-            if (input.equalsIgnoreCase("YES")) {
-                return 1; // 1 means go back to the Main Menu
-            } else if (input.equalsIgnoreCase("NO")) {
-                return 2; // 2 means stay and show the history again
-            } else {
-                System.out.println("Invalid input. Please enter 'YES' or 'NO'.");
+    // Shows every saved payroll record, then the total net pay of all records
+    static void viewAllPayrollRecords() {
+        System.out.println("\n--- Payroll History ---");
+
+        // No records yet, so there is nothing to show
+        if (histRecordNumber.size() == 0) {
+            System.out.println("No payroll records yet.");
+            return;
+        }
+
+        double totalNetPayDisbursed = 0; // Running total of all net salaries
+
+        // Go through every record using its index i
+        for (int i = 0; i < histRecordNumber.size(); i++) {
+
+            // Safety check: skip a record if its net salary is missing (null)
+            if (histNetSalary.get(i) == null) {
+                continue; // Skip this record and move to the next one
             }
+
+            // get(i) takes the value at position i from each list, so together they form one full record
+            printPayrollSummary(
+                    histRecordNumber.get(i), histEmployeeId.get(i), histEmployeeName.get(i), histPayrollMonth.get(i),
+                    histRegularHours.get(i), histOvertimeHours.get(i),
+                    histBasicPay.get(i), histOvertimePay.get(i), histGrossPay.get(i),
+                    histSss.get(i), histPhilHealth.get(i), histPagIbig.get(i), histTax.get(i),
+                    histTotalDeductions.get(i), histNetSalary.get(i)
+            );
+
+            totalNetPayDisbursed += histNetSalary.get(i); // Add this record's net salary to the total
+        }
+
+        System.out.println("\n==================================================");
+        System.out.printf("TOTAL NET PAY DISBURSED (ALL RECORDS): PHP %.2f%n", totalNetPayDisbursed);
+        System.out.println("==================================================");
+    }
+
+    // Asks for an Employee ID and shows ALL payroll records saved for that ID (every month).
+    // It searches the payroll history lists, not the employee arrays, so old records are included.
+    static void searchEmployeeRecords() {
+        System.out.println("\n--- Search Employee Records ---");
+
+        // No payroll records at all, so there is nothing to search (no need to ask for an ID)
+        if (histRecordNumber.size() == 0) {
+            System.out.println("No payroll records yet.");
+            return;
+        }
+
+        int targetId = readPositiveInt("Enter Employee ID: "); // The Employee ID to look for
+        int matchCount = 0; // How many records were found for this ID
+
+        // Check every saved record. Index i in every list belongs to the same record.
+        for (int i = 0; i < histEmployeeId.size(); i++) {
+
+            // histEmployeeId.get(i) is an Integer, but comparing it with an int (targetId) compares the values
+            if (histEmployeeId.get(i) == targetId) {
+                printPayrollSummary(
+                        histRecordNumber.get(i), histEmployeeId.get(i), histEmployeeName.get(i), histPayrollMonth.get(i),
+                        histRegularHours.get(i), histOvertimeHours.get(i),
+                        histBasicPay.get(i), histOvertimePay.get(i), histGrossPay.get(i),
+                        histSss.get(i), histPhilHealth.get(i), histPagIbig.get(i), histTax.get(i),
+                        histTotalDeductions.get(i), histNetSalary.get(i)
+                );
+                matchCount++; // Count this match
+            }
+        }
+
+        // No record had this Employee ID
+        if (matchCount == 0) {
+            System.out.println("\nNo payroll records found for Employee ID " + targetId + ".");
         }
     }
     
